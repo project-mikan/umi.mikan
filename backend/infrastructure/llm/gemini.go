@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"google.golang.org/genai"
@@ -14,8 +15,8 @@ import (
 var ErrContentBlocked = errors.New("content blocked by API policy")
 
 const (
-	// ModelGenerateContent テキスト生成に使用するモデル
-	ModelGenerateContent = "gemini-2.5-flash-lite"
+	// ModelGenerateContent テキスト生成に使用するモデル（temperature などのサンプリング設定は無視され固定値になる）
+	ModelGenerateContent = "gemini-3.5-flash-lite"
 	// ModelEmbedding embedding生成に使用するモデル
 	ModelEmbedding = "gemini-embedding-001"
 )
@@ -27,6 +28,14 @@ var noSafetySettings = []*genai.SafetySetting{
 	{Category: genai.HarmCategoryDangerousContent, Threshold: genai.HarmBlockThresholdBlockNone},
 	{Category: genai.HarmCategorySexuallyExplicit, Threshold: genai.HarmBlockThresholdBlockNone},
 	{Category: genai.HarmCategoryHarassment, Threshold: genai.HarmBlockThresholdBlockNone},
+}
+
+// flexHTTPOptions はテキスト生成を Flex PayGo（標準の半額・応答は遅い）で呼ぶためのヘッダーを返す
+func flexHTTPOptions() *genai.HTTPOptions {
+	headers := http.Header{}
+	headers.Set("X-Vertex-AI-LLM-Request-Type", "shared")
+	headers.Set("X-Vertex-AI-LLM-Shared-Request-Type", "flex")
+	return &genai.HTTPOptions{Headers: headers}
 }
 
 // buildBlockedContentError はコンテンツが生成されなかった場合の診断情報付きエラーを生成する
@@ -106,11 +115,9 @@ n日：箇条書き3
 
 	contents := genai.Text(prompt)
 
-	// 文章として読むサマリーは適度な表現の多様性を持たせるため0より高い温度を使用
-	temp := float32(0.4)
 	config := &genai.GenerateContentConfig{
-		Temperature:    &temp,
 		SafetySettings: noSafetySettings,
+		HTTPOptions:    flexHTTPOptions(),
 	}
 
 	resp, err := g.client.Models.GenerateContent(ctx, ModelGenerateContent, contents, config)
@@ -250,13 +257,11 @@ activities（活動・行動）:
 		Required: []string{"health", "health_reason", "mood", "mood_reason", "activities"},
 	}
 
-	// 解釈・分析を含むトレンド生成は適度な表現の多様性を持たせるため0より高い温度を使用
-	trendTemp := float32(0.4)
 	config := &genai.GenerateContentConfig{
-		Temperature:      &trendTemp,
 		ResponseMIMEType: "application/json",
 		ResponseSchema:   schema,
 		SafetySettings:   noSafetySettings,
+		HTTPOptions:      flexHTTPOptions(),
 	}
 
 	resp, err := g.client.Models.GenerateContent(ctx, ModelGenerateContent, contents, config)
@@ -328,7 +333,6 @@ func (g *GeminiClient) SplitDiaryIntoChunks(ctx context.Context, content string)
 	contents := genai.Text(prompt)
 
 	// JSON出力を強制するためのスキーマを設定
-	zero := float32(0)
 	schema := &genai.Schema{
 		Type: genai.TypeArray,
 		Items: &genai.Schema{
@@ -346,11 +350,12 @@ func (g *GeminiClient) SplitDiaryIntoChunks(ctx context.Context, content string)
 			Required: []string{"content", "summary"},
 		},
 	}
+
 	config := &genai.GenerateContentConfig{
-		Temperature:      &zero,
 		ResponseMIMEType: "application/json",
 		ResponseSchema:   schema,
 		SafetySettings:   noSafetySettings,
+		HTTPOptions:      flexHTTPOptions(),
 	}
 
 	resp, err := g.client.Models.GenerateContent(ctx, ModelGenerateContent, contents, config)
@@ -451,12 +456,11 @@ func (g *GeminiClient) GenerateHighlights(ctx context.Context, diaryContent stri
 		},
 	}
 
-	zero := float32(0)
 	config := &genai.GenerateContentConfig{
-		Temperature:      &zero,
 		ResponseMIMEType: "application/json",
 		ResponseSchema:   schema,
 		SafetySettings:   noSafetySettings,
+		HTTPOptions:      flexHTTPOptions(),
 	}
 
 	resp, err := g.client.Models.GenerateContent(ctx, ModelGenerateContent, contents, config)
