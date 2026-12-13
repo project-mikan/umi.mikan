@@ -221,7 +221,7 @@ func TestSemanticSearchEvaluation(t *testing.T) {
 
 // evalGenerateChunksWithEmbedding は日記テキストを1チャンクとしてembeddingを生成する
 // 評価テストの目的は「語彙一致なしの意味的検索精度」の測定であり、チャンク分割精度の検証ではない。
-// SplitDiaryIntoChunks(gemini-3.5-flash-lite)は10 RPM制限があるため呼ばず、
+// SplitDiaryIntoChunks(gemini-3.5-flash-lite)はレート制限にかかりやすいため呼ばず、
 // gemini-embedding-001のみ使用してTPM超過を回避する。
 func evalGenerateChunksWithEmbedding(ctx context.Context, client *llm.GeminiClient, content, date string) ([]database.DiaryChunk, error) {
 	datePrefix := evalFormatDatePrefix(date)

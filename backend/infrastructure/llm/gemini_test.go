@@ -55,4 +55,9 @@ func TestFlexHTTPOptions(t *testing.T) {
 			}
 		})
 	}
+
+	// Flex は空き容量がないと 429 を返すため、SDK の既定の再試行を有効にする
+	if flexHTTPOptions().RetryOptions == nil {
+		t.Error("RetryOptions = nil, want 既定の再試行設定")
+	}
 }

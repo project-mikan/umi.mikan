@@ -35,7 +35,8 @@ func flexHTTPOptions() *genai.HTTPOptions {
 	headers := http.Header{}
 	headers.Set("X-Vertex-AI-LLM-Request-Type", "shared")
 	headers.Set("X-Vertex-AI-LLM-Shared-Request-Type", "flex")
-	return &genai.HTTPOptions{Headers: headers}
+	// Flex は空き容量がないと 429 を返すため、SDK の既定（5回・指数バックオフ）で再試行する
+	return &genai.HTTPOptions{Headers: headers, RetryOptions: &genai.HTTPRetryOptions{}}
 }
 
 // buildBlockedContentError はコンテンツが生成されなかった場合の診断情報付きエラーを生成する
