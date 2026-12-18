@@ -35,3 +35,29 @@ func TestNewGeminiClient(t *testing.T) {
 		})
 	}
 }
+
+func TestFlexHTTPOptions(t *testing.T) {
+	tests := []struct {
+		name   string
+		header string
+		want   string
+	}{
+		// Flex PayGo のみを使う指定（Provisioned Throughput を先に使わない）
+		{name: "正常系: Request-Typeにsharedを指定する", header: "X-Vertex-AI-LLM-Request-Type", want: "shared"},
+		{name: "正常系: Shared-Request-Typeにflexを指定する", header: "X-Vertex-AI-LLM-Shared-Request-Type", want: "flex"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := flexHTTPOptions().Headers.Get(tt.header)
+			if got != tt.want {
+				t.Errorf("%s = %q, want %q", tt.header, got, tt.want)
+			}
+		})
+	}
+
+	// Flex は空き容量がないと 429 を返すため、SDK の既定の再試行を有効にする
+	if flexHTTPOptions().RetryOptions == nil {
+		t.Error("RetryOptions = nil, want 既定の再試行設定")
+	}
+}

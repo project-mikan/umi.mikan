@@ -25,7 +25,7 @@ Accepted
 
 | 項目 | 決定 |
 |---|---|
-| 呼び出し先 | Vertex AI（`google.golang.org/genai` の `BackendVertexAI`）。モデルは従来と同じ `gemini-2.5-flash-lite` / `gemini-embedding-001` |
+| 呼び出し先 | Vertex AI（`google.golang.org/genai` の `BackendVertexAI`）。モデルは `gemini-3.5-flash-lite`（テキスト生成。Flex PayGo のヘッダーを付けて半額で呼ぶ）/ `gemini-embedding-001`。テキスト生成は当初 `gemini-2.5-flash-lite` だったが、Vertex AI での提供終了日（2026-10-20）を過ぎたため変更した |
 | 認証 | ADC。サービスアカウントキー（`roles/aiplatform.user`）を `./secrets/gcp-service-account.json` に置き、`GOOGLE_APPLICATION_CREDENTIALS` でコンテナに渡す |
 | 設定 | `GOOGLE_CLOUD_PROJECT`（必須）、`GOOGLE_CLOUD_LOCATION`（デフォルト `global`）。読み込みは `constants.LoadVertexAIConfig` |
 | クライアント | `container.geminiClientFactory` がプロセス内で1つだけ生成して使い回す（`genai.Client` は並行利用可能）。生成失敗はキャッシュせず次回再試行する |
