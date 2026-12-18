@@ -65,7 +65,10 @@ updates:
           - "*"
 
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/"は.github/workflowsしか見ないため、composite actionのディレクトリも列挙する
+    directories:
+      - "/"
+      - "/.github/actions/docker-build"
     schedule:
       interval: "monthly"
       timezone: "Asia/Tokyo"

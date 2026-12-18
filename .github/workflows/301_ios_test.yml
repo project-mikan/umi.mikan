@@ -30,7 +30,7 @@ jobs:
     outputs:
       proto: ${{ steps.filter.outputs.proto }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
       - name: Detect proto changes
@@ -61,11 +61,11 @@ jobs:
     if: needs.changes.outputs.proto == 'true'
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Cache Homebrew packages
         id: cache-brew
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/Library/Caches/Homebrew
@@ -83,7 +83,7 @@ jobs:
 
       - name: Cache protoc-gen-connect-swift
         id: cache-connect-swift
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /opt/homebrew/bin/protoc-gen-connect-swift
           key: ${{ runner.os }}-protoc-gen-connect-swift-${{ env.CONNECT_SWIFT_VERSION }}
@@ -108,7 +108,7 @@ jobs:
     runs-on: macos-26
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # boot は同期で 20 秒前後かかるが、シミュレータが必要になるのはビルド完了後(数分先)
       # なので nohup + & で完全にバックグラウンド化してステップを即終了させる
@@ -123,7 +123,7 @@ jobs:
       # 一方このキャッシュは「ソースのチェックアウト」だけなので mtime 問題の影響を受けず、
       # ネットワーク越しの git clone(1〜2分)を丸ごと省ける。
       - name: Cache SPM dependencies
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ios/SourcePackages
           key: ${{ runner.os }}-spm-${{ hashFiles('ios/umi.mikan.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
@@ -132,7 +132,7 @@ jobs:
 
       # mtime や絶対パスに依存しない内容ベースのコンパイルキャッシュ。重い依存パッケージの分は Package.resolved が同じ限り使い回せる
       - name: Cache compilation
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ios/CompilationCache
           key: macos-26-compilation-cache-${{ hashFiles('ios/umi.mikan.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
