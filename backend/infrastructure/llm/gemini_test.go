@@ -7,25 +7,34 @@ import (
 
 func TestNewGeminiClient(t *testing.T) {
 	tests := []struct {
-		name     string
-		project  string
-		location string
+		name              string
+		project           string
+		location          string
+		embeddingLocation string
 	}{
 		{
-			name:     "異常系: Projectを空にするとVertex AIの接続先が決まらないのでエラーになる",
-			project:  "",
-			location: "global",
+			name:              "異常系: Projectを空にするとVertex AIの接続先が決まらないのでエラーになる",
+			project:           "",
+			location:          "global",
+			embeddingLocation: "asia-northeast1",
 		},
 		{
-			name:     "異常系: Locationを空にするとVertex AIの接続先が決まらないのでエラーになる",
-			project:  "umi-mikan-test",
-			location: "",
+			name:              "異常系: Locationを空にするとVertex AIの接続先が決まらないのでエラーになる",
+			project:           "umi-mikan-test",
+			location:          "",
+			embeddingLocation: "asia-northeast1",
+		},
+		{
+			name:              "異常系: 埋め込みのLocationを空にすると埋め込みの接続先が決まらないのでエラーになる",
+			project:           "umi-mikan-test",
+			location:          "global",
+			embeddingLocation: "",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			client, err := NewGeminiClient(context.Background(), tt.project, tt.location)
+			client, err := NewGeminiClient(context.Background(), tt.project, tt.location, tt.embeddingLocation)
 			if err == nil {
 				t.Fatal("エラーが返ることを期待したが nil だった")
 			}

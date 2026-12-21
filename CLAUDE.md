@@ -577,6 +577,7 @@ Environment variables (set on `backend` and `subscriber`):
 
 - `GOOGLE_CLOUD_PROJECT`: GCP project ID (required for AI features; if unset the server still starts and only AI calls fail)
 - `GOOGLE_CLOUD_LOCATION`: Vertex AI location (default: `global`) — fixed in `compose.yml`
+- `GOOGLE_CLOUD_EMBEDDING_LOCATION`: Vertex AI location for embeddings only (default: `asia-northeast1`). Since genai SDK v1.79, `gemini-embedding-001` is called via the `embedContent` API, which returns 404 on `global`; `GeminiClient` therefore holds a separate client for embeddings
 - `GOOGLE_APPLICATION_CREDENTIALS`: path to the service account key (`roles/aiplatform.user`). In compose it is `/secrets/gcp-service-account.json`, mounted from `./secrets/` (git-ignored)
 
 In development, export `UMI_MIKAN_PROJECT_ID` in your shell (e.g. `~/.zshrc`) — `compose.yml` passes it as `GOOGLE_CLOUD_PROJECT` (location is fixed to `global` in `compose.yml`) — put the key file at `./secrets/gcp-service-account.json`, then `docker compose up -d backend subscriber`. There is no `.env` file. Step-by-step GCP setup (API enablement, service account, key rotation, cost alerts, troubleshooting) is in `GCP.md`; the GCP resources are provisioned with Terraform in `terraform/` (`make tf-init` → `make tf-plan` → `make tf-apply`, state in GCS), and the key is issued with gcloud. `GCP.md` also has the cost estimate (about ¥11 per user per month with every feature enabled; default budget alert ¥1,000/month).
