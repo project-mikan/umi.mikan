@@ -188,13 +188,13 @@ func TestLoadVertexAIConfig(t *testing.T) {
 		expectedEmbeddingLocation string
 	}{
 		{
-			name:                      "正常系: 環境変数が未設定の時Locationはglobal・埋め込みはasia-northeast1になる",
+			name:                      "正常系: 環境変数が未設定の時既定のロケーションになる",
 			project:                   "",
 			location:                  "",
 			embeddingLocation:         "",
 			expectedProject:           "",
 			expectedLocation:          "global",
-			expectedEmbeddingLocation: "asia-northeast1",
+			expectedEmbeddingLocation: "asia-northeast1", // global は gemini-embedding-001 の embedContent API に対応していない
 		},
 		{
 			name:                      "正常系: 環境変数が設定されている時その値が使われる",

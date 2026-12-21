@@ -210,7 +210,7 @@ Terraform を使わない場合の手順である。以下のコマンドは、�
 
 | 症状（ログに出るエラー） | 原因 | 対処 |
 |---|---|---|
-| `vertex AI project and location are required` | `GOOGLE_CLOUD_PROJECT` が未設定 | 開発は `echo $UMI_MIKAN_PROJECT_ID` で確認し、そのシェルで `docker compose up -d backend subscriber` する（本番は `compose-prod.yml` を確認する） |
+| `vertex AI project and locations are required` | `GOOGLE_CLOUD_PROJECT` が未設定 | 開発は `echo $UMI_MIKAN_PROJECT_ID` で確認し、そのシェルで `docker compose up -d backend subscriber` する（本番は `compose-prod.yml` を確認する） |
 | `could not find default credentials` / キーファイルが見つからない | キーが `./secrets/gcp-service-account.json` に無い | ファイル名と配置場所を確認する。コンテナ内では `docker compose exec subscriber ls /secrets` で確認できる |
 | `PERMISSION_DENIED` / `403` | ロール未付与、または API が無効 | `make tf-apply` を再実行する（gcloud の場合は手順1-B-5と1-B-7） |
 | `SERVICE_DISABLED` | Vertex AI API が無効 | `gcloud services enable aiplatform.googleapis.com` |
