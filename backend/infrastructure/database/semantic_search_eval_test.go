@@ -139,7 +139,7 @@ func TestSemanticSearchEvaluation(t *testing.T) {
 	db := testutil.SetupTestDB(t)
 	ctx := context.Background()
 
-	geminiClient, err := llm.NewGeminiClient(ctx, vertexConfig.Project, vertexConfig.Location)
+	geminiClient, err := llm.NewGeminiClient(ctx, vertexConfig.Project, vertexConfig.Location, vertexConfig.EmbeddingLocation)
 	if err != nil {
 		t.Fatalf("GeminiClientの初期化に失敗: %v", err)
 	}

@@ -179,25 +179,31 @@ func TestLoadSubscriberConfig(t *testing.T) {
 
 func TestLoadVertexAIConfig(t *testing.T) {
 	tests := []struct {
-		name             string
-		project          string
-		location         string
-		expectedProject  string
-		expectedLocation string
+		name                      string
+		project                   string
+		location                  string
+		embeddingLocation         string
+		expectedProject           string
+		expectedLocation          string
+		expectedEmbeddingLocation string
 	}{
 		{
-			name:             "正常系: 環境変数が未設定の場合、Projectは空でLocationはglobalになる",
-			project:          "",
-			location:         "",
-			expectedProject:  "",
-			expectedLocation: "global",
+			name:                      "正常系: 環境変数が未設定の時Locationはglobal・埋め込みはasia-northeast1になる",
+			project:                   "",
+			location:                  "",
+			embeddingLocation:         "",
+			expectedProject:           "",
+			expectedLocation:          "global",
+			expectedEmbeddingLocation: "asia-northeast1",
 		},
 		{
-			name:             "正常系: 環境変数が設定されている場合、その値が使われる",
-			project:          "umi-mikan-prod",
-			location:         "asia-northeast1",
-			expectedProject:  "umi-mikan-prod",
-			expectedLocation: "asia-northeast1",
+			name:                      "正常系: 環境変数が設定されている時その値が使われる",
+			project:                   "umi-mikan-prod",
+			location:                  "asia-northeast1",
+			embeddingLocation:         "us-central1",
+			expectedProject:           "umi-mikan-prod",
+			expectedLocation:          "asia-northeast1",
+			expectedEmbeddingLocation: "us-central1",
 		},
 	}
 
@@ -205,6 +211,7 @@ func TestLoadVertexAIConfig(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("GOOGLE_CLOUD_PROJECT", tt.project)
 			t.Setenv("GOOGLE_CLOUD_LOCATION", tt.location)
+			t.Setenv("GOOGLE_CLOUD_EMBEDDING_LOCATION", tt.embeddingLocation)
 
 			config := LoadVertexAIConfig()
 
@@ -213,6 +220,9 @@ func TestLoadVertexAIConfig(t *testing.T) {
 			}
 			if config.Location != tt.expectedLocation {
 				t.Errorf("Location: 期待 %q, 実際 %q", tt.expectedLocation, config.Location)
+			}
+			if config.EmbeddingLocation != tt.expectedEmbeddingLocation {
+				t.Errorf("EmbeddingLocation: 期待 %q, 実際 %q", tt.expectedEmbeddingLocation, config.EmbeddingLocation)
 			}
 		})
 	}

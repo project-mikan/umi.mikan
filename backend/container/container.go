@@ -174,7 +174,7 @@ func (f *geminiClientFactory) CreateGeminiClient(ctx context.Context) (*llm.Gemi
 	if f.client != nil {
 		return f.client, nil
 	}
-	client, err := llm.NewGeminiClient(ctx, f.config.Project, f.config.Location)
+	client, err := llm.NewGeminiClient(ctx, f.config.Project, f.config.Location, f.config.EmbeddingLocation)
 	if err != nil {
 		return nil, err
 	}
