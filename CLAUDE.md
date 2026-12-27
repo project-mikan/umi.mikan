@@ -395,6 +395,7 @@ Scheduler (5min interval) → Redis Pub/Sub → Subscriber → LLM APIs → Data
 
 - `compose.yml`: Development environment configuration
 - `GCP.md`: GCP / Vertex AI setup guide (service account, env vars, production setup, troubleshooting)
+- `DEPLOY.md`: 本番への自動デプロイの構成と初回設定（`main` へのマージ → `900_build.yml` でビルド → Tailscale 経由の SSH で `infra/prod/deploy.sh` を実行）。`schema/` の適用と `compose-prod.yml` への反映は自動では行われない
 - `terraform/`: Terraform for the GCP side of Vertex AI (API enablement, service account + `roles/aiplatform.user`, optional budget alert). State lives in a GCS bucket (`backend "gcs"`; bucket name passed via the git-ignored `terraform/backend.hcl`, created once with gcloud) so anyone/any machine sees the same state. The service account key is intentionally **not** managed by Terraform (it would put the private key in the shared state) — it is issued with `gcloud iam service-accounts keys create`. Run via `make tf-init` / `make tf-plan` / `make tf-apply`; if the `UMI_MIKAN_PROJECT_ID` env var is exported (e.g. in `~/.zshrc`), the Makefile passes it as `TF_VAR_project_id` and uses `${UMI_MIKAN_PROJECT_ID}-tfstate` as the state bucket, otherwise it falls back to `terraform.tfvars` / `backend.hcl`. `.terraform.lock.hcl` is committed
 - `Makefile`: All development commands
 - `proto/`: gRPC service definitions
@@ -620,6 +621,7 @@ environment:
 ## Production Notes
 
 - Copy `compose-prod.example.yml` to `compose-prod.yml` for production
+- Merging to `main` deploys to production automatically (see `DEPLOY.md`)
 - gRPC reflection is enabled in development (TODO: disable in production)
 - JWT_SECRET should be changed from "hogehoge" in production
 - Frontend builds with `docker compose exec frontend pnpm build`, backend builds with `docker compose exec backend go build`
