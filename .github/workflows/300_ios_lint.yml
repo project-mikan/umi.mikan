@@ -6,6 +6,9 @@ on:
       - "ios/**"
       - ".github/**"
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: macos-26

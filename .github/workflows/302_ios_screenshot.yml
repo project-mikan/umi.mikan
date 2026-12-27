@@ -6,6 +6,7 @@ on:
     paths:
       - "ios/**"
       - ".github/workflows/302_ios_screenshot.yml"
+      - ".github/workflows/303_ios_screenshot_device.yml"
       - ".github/scripts/ios-screenshot-comment.sh"
 
 concurrency:
@@ -20,55 +21,10 @@ jobs:
       matrix:
         device: [iphone, ipad, iphone-duo]
     name: screenshot (${{ matrix.device }})
-    # iPhone Duo のため Xcode 27.1 が要り、比較しやすいよう全端末を揃える。イメージは preview（actions/runner-images#14404）なので macos-27 が GA したら移行
-    runs-on: xcode-27
+    # 呼び出し先の comment ジョブに渡す上限。PR のコードを動かす capture ジョブは読み取りだけに絞っている
     permissions:
-      contents: write # スクリーンショット画像を ios-screenshots ブランチへ push する
-      pull-requests: write # スクリーンショットを PR にコメントする
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Select Xcode 27.1
-        run: sudo xcode-select -s /Applications/Xcode_27.1.app
-
-      - name: Cache SPM dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ios/SourcePackages
-          key: ${{ runner.os }}-spm-${{ hashFiles('ios/umi.mikan.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: |
-            ${{ runner.os }}-spm-
-
-      # mtime や絶対パスに依存しない内容ベースのコンパイルキャッシュ。重い依存パッケージの分は Package.resolved が同じ限り使い回せる
-      - name: Cache compilation
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ios/CompilationCache
-          key: xcode-27.1-compilation-cache-${{ hashFiles('ios/umi.mikan.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: |
-            xcode-27.1-compilation-cache-
-
-      - name: Capture screenshots
-        env:
-          SPM_CACHE_DIR: ios/SourcePackages
-          COMPILATION_CACHE_DIR: ios/CompilationCache
-        run: ios/scripts/capture-screenshots.sh "$RUNNER_TEMP/ios-screenshots" "${{ matrix.device }}"
-
-      # 一部の撮影が失敗しても撮れた分は見られるようにする
-      - name: Upload screenshots
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ios-screenshots-${{ matrix.device }}
-          path: ${{ runner.temp }}/ios-screenshots/*.png
-          if-no-files-found: ignore
-
-      # フォークからの PR はトークンに書き込み権限がない
-      - name: Comment screenshots on PR
-        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: .github/scripts/ios-screenshot-comment.sh "$RUNNER_TEMP/ios-screenshots"
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/303_ios_screenshot_device.yml
+    with:
+      device: ${{ matrix.device }}

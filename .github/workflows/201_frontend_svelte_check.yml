@@ -6,6 +6,9 @@ on:
       - "frontend/**"
       - ".github/**"
 
+permissions:
+  contents: read
+
 jobs:
   biome:
     runs-on: ubuntu-latest
