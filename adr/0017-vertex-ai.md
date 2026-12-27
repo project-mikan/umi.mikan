@@ -27,7 +27,7 @@ Accepted
 |---|---|
 | 呼び出し先 | Vertex AI（`google.golang.org/genai` の `BackendVertexAI`）。モデルは従来と同じ `gemini-2.5-flash-lite` / `gemini-embedding-001` |
 | 認証 | ADC。サービスアカウントキー（`roles/aiplatform.user`）を `./secrets/gcp-service-account.json` に置き、`GOOGLE_APPLICATION_CREDENTIALS` でコンテナに渡す |
-| 設定 | `GOOGLE_CLOUD_PROJECT`（必須）、`GOOGLE_CLOUD_LOCATION`（デフォルト `global`）。読み込みは `constants.LoadVertexAIConfig` |
+| 設定 | `GOOGLE_CLOUD_PROJECT`（必須）、`GOOGLE_CLOUD_LOCATION`（デフォルト `global`）、`GOOGLE_CLOUD_EMBEDDING_LOCATION`（埋め込み用。デフォルト `asia-northeast1`）。読み込みは `constants.LoadVertexAIConfig` |
 | クライアント | `container.geminiClientFactory` がプロセス内で1つだけ生成して使い回す（`genai.Client` は並行利用可能）。生成失敗はキャッシュせず次回再試行する |
 | 未設定時の挙動 | `GOOGLE_CLOUD_PROJECT` が未設定でもサーバーは起動し、AI機能の呼び出し時にのみエラーとなる |
 
@@ -67,4 +67,5 @@ Accepted
 - GCP側の設定手順（APIの有効化・サービスアカウント作成・キーのローテーション等）は `GCP.md` にまとめている
 
 - `global` エンドポイントで利用できないモデルが出てきた場合は、`GOOGLE_CLOUD_LOCATION` を `asia-northeast1` などのリージョンに変える
+- `gemini-embedding-001` は genai SDK v1.79 以降 `embedContent` API で呼ばれ、`global` では 404 になるため、埋め込みだけ `asia-northeast1` で呼ぶ。Gemini 3 より前のモデルはリージョンを指定しても料金は `global` と同じ
 - 今後 Vertex AI 以外のプロバイダーを追加する場合でも、実装が複数そろうまではファクトリをインターフェース化して抽象化しない（YAGNI）

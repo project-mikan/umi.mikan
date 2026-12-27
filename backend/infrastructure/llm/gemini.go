@@ -57,26 +57,40 @@ type DiaryChunkData struct {
 
 type GeminiClient struct {
 	client *genai.Client
+	// embeddingClient は埋め込み専用。ロケーションが文章生成と異なるため別のクライアントにする
+	embeddingClient *genai.Client
 }
 
 // NewGeminiClient はVertex AI経由のクライアントを生成する（認証はADC）
-func NewGeminiClient(ctx context.Context, project, location string) (*GeminiClient, error) {
-	if project == "" || location == "" {
-		return nil, fmt.Errorf("vertex AI project and location are required (project=%q location=%q)", project, location)
+func NewGeminiClient(ctx context.Context, project, location, embeddingLocation string) (*GeminiClient, error) {
+	if project == "" || location == "" || embeddingLocation == "" {
+		return nil, fmt.Errorf("vertex AI project and locations are required (project=%q location=%q embeddingLocation=%q)", project, location, embeddingLocation)
 	}
-	clientConfig := &genai.ClientConfig{
-		Backend:  genai.BackendVertexAI,
-		Project:  project,
-		Location: location,
-	}
-	client, err := genai.NewClient(ctx, clientConfig)
+	client, err := newVertexAIClient(ctx, project, location)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create Gemini client: %w", err)
+		return nil, err
+	}
+	embeddingClient, err := newVertexAIClient(ctx, project, embeddingLocation)
+	if err != nil {
+		return nil, err
 	}
 
 	return &GeminiClient{
-		client: client,
+		client:          client,
+		embeddingClient: embeddingClient,
 	}, nil
+}
+
+func newVertexAIClient(ctx context.Context, project, location string) (*genai.Client, error) {
+	client, err := genai.NewClient(ctx, &genai.ClientConfig{
+		Backend:  genai.BackendVertexAI,
+		Project:  project,
+		Location: location,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create Gemini client (location=%s): %w", location, err)
+	}
+	return client, nil
 }
 
 func (g *GeminiClient) Close() error {
@@ -293,7 +307,7 @@ func (g *GeminiClient) GenerateEmbedding(ctx context.Context, text string, isDoc
 	}
 
 	// genai.Text() は []*Content を返す
-	result, err := g.client.Models.EmbedContent(ctx, ModelEmbedding, genai.Text(text), config)
+	result, err := g.embeddingClient.Models.EmbedContent(ctx, ModelEmbedding, genai.Text(text), config)
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate embedding: %w", err)
 	}

@@ -36,6 +36,8 @@ type SubscriberConfig struct {
 type VertexAIConfig struct {
 	Project  string
 	Location string
+	// EmbeddingLocation gemini-embedding-001 は global の embedContent API に対応していないため別にする
+	EmbeddingLocation string
 }
 
 type RateLimitConfig struct {
@@ -326,7 +328,10 @@ func LoadFrontendBaseURL() string {
 	return defaultFrontendBaseURL
 }
 
-const defaultVertexAILocation = "global"
+const (
+	defaultVertexAILocation          = "global"
+	defaultVertexAIEmbeddingLocation = "asia-northeast1"
+)
 
 // LoadVertexAIConfig は環境変数を読む。Project未設定でも起動は妨げず、クライアント生成時にエラーにする
 func LoadVertexAIConfig() VertexAIConfig {
@@ -334,8 +339,13 @@ func LoadVertexAIConfig() VertexAIConfig {
 	if location == "" {
 		location = defaultVertexAILocation
 	}
+	embeddingLocation := os.Getenv("GOOGLE_CLOUD_EMBEDDING_LOCATION")
+	if embeddingLocation == "" {
+		embeddingLocation = defaultVertexAIEmbeddingLocation
+	}
 	return VertexAIConfig{
-		Project:  os.Getenv("GOOGLE_CLOUD_PROJECT"),
-		Location: location,
+		Project:           os.Getenv("GOOGLE_CLOUD_PROJECT"),
+		Location:          location,
+		EmbeddingLocation: embeddingLocation,
 	}
 }

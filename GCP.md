@@ -20,7 +20,8 @@ umi.mikan のAI機能（月次まとめ・ハイライト・直近トレンド�
 | 変数 | 必須 | 既定値 | 説明 |
 |---|---|---|---|
 | `GOOGLE_CLOUD_PROJECT` | ○ | なし | GCPプロジェクトID。未設定でもサーバーは起動するが、AI機能の呼び出し時にエラーになる |
-| `GOOGLE_CLOUD_LOCATION` | - | `global` | Vertex AI のロケーション |
+| `GOOGLE_CLOUD_LOCATION` | - | `global` | Vertex AI のロケーション（文章生成） |
+| `GOOGLE_CLOUD_EMBEDDING_LOCATION` | - | `asia-northeast1` | 埋め込み（`gemini-embedding-001`）のロケーション。genai SDK v1.79 以降はこのモデルを `embedContent` API で呼ぶが、`global` はこの API に対応しておらず 404 になるため分けている |
 | `GOOGLE_APPLICATION_CREDENTIALS` | ○ | なし | サービスアカウントキーのパス。compose では `/secrets/gcp-service-account.json` に固定している |
 
 ## 1. GCP側の準備（初回のみ）
@@ -209,11 +210,11 @@ Terraform を使わない場合の手順である。以下のコマンドは、�
 
 | 症状（ログに出るエラー） | 原因 | 対処 |
 |---|---|---|
-| `vertex AI project and location are required` | `GOOGLE_CLOUD_PROJECT` が未設定 | 開発は `echo $UMI_MIKAN_PROJECT_ID` で確認し、そのシェルで `docker compose up -d backend subscriber` する（本番は `compose-prod.yml` を確認する） |
+| `vertex AI project and locations are required` | `GOOGLE_CLOUD_PROJECT` が未設定 | 開発は `echo $UMI_MIKAN_PROJECT_ID` で確認し、そのシェルで `docker compose up -d backend subscriber` する（本番は `compose-prod.yml` を確認する） |
 | `could not find default credentials` / キーファイルが見つからない | キーが `./secrets/gcp-service-account.json` に無い | ファイル名と配置場所を確認する。コンテナ内では `docker compose exec subscriber ls /secrets` で確認できる |
 | `PERMISSION_DENIED` / `403` | ロール未付与、または API が無効 | `make tf-apply` を再実行する（gcloud の場合は手順1-B-5と1-B-7） |
 | `SERVICE_DISABLED` | Vertex AI API が無効 | `gcloud services enable aiplatform.googleapis.com` |
-| `NOT_FOUND`（モデルが見つからない） | 指定したロケーションでそのモデルが使えない | `GOOGLE_CLOUD_LOCATION` を `us-central1` や `asia-northeast1` に変える |
+| `NOT_FOUND`（モデルが見つからない） | 指定したロケーションでそのモデルが使えない | 文章生成なら `GOOGLE_CLOUD_LOCATION`、埋め込みなら `GOOGLE_CLOUD_EMBEDDING_LOCATION` を `us-central1` や `asia-northeast1` に変える |
 | `RESOURCE_EXHAUSTED` / `429` | クォータ超過 | 時間をおいて再試行するか、クォータの引き上げを申請する。`SUBSCRIBER_MAX_CONCURRENT_JOBS` を下げるのも有効 |
 | キー発行時に `constraints/iam.disableServiceAccountKeyCreation` | 組織ポリシーでキー作成が禁止されている | 組織の管理者にポリシーの例外を依頼する |
 | `billing` 関連のエラー | 請求先アカウントが未設定 | `gcloud billing projects link` で請求先を紐付ける |
