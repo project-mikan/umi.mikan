@@ -24,10 +24,19 @@ GitHub Actions ─(Tailscale / OIDC)→ サブネットルーター ie-docker �
 "grants": [
   { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },
   { "src": ["tag:ci"], "dst": ["192.168.37.112"], "ip": ["tcp:22"] }
+],
+"tests": [
+  {
+    "src": "tag:ci",
+    "accept": ["192.168.37.112:22"],
+    "deny": ["192.168.37.112:2008", "192.168.37.1:80", "192.168.37.1:443"]
+  }
 ]
 ```
 
-初期設定の `"src": ["*"]` のルールが残っていると GitHub Actions から tailnet の全端末に届くため、上の `autogroup:member` のルールに置き換える。タグを付けた端末が他にある場合は、その端末用のルールも足す。
+`tests` は、GitHub Actions から本番サーバーの SSH 以外に届くルールになっていると、保存時にエラーにするためのもの。
+
+初期設定の `"src": ["*"]` のルールが残っていると GitHub Actions から tailnet の全端末と、`ie-docker` が中継する家の LAN 全体に届くため、上の `autogroup:member` のルールに置き換える。タグを付けた端末が他にある場合は、その端末用のルールも足す。
 
 ### 2. Tailscale の OIDC 認証情報
 
