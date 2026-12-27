@@ -6,6 +6,9 @@ on:
       - "frontend/**"
       - ".github/**"
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

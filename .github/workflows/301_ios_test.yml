@@ -20,6 +20,9 @@ on:
 env:
   CONNECT_SWIFT_VERSION: "1.2.3"
 
+permissions:
+  contents: read
+
 jobs:
   # Proto 生成物(ios/Sources/Proto/*)はコミット済みなので、テストジョブでは再生成しない。
   # これによりテストジョブから brew install / connect-swift DL / grpc-swift(合計3.5分超)を排除できる。
