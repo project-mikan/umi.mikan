@@ -20,14 +20,14 @@ GitHub Actions ─(Tailscale / OIDC)→ サブネットルーター ie-docker �
 [Access controls](https://console.tailscale.com/admin/acls) に次を足す。
 
 ```json
-"tagOwners": { "tag:ci": ["autogroup:admin"] },
+"tagOwners": { "tag:ci-web": ["autogroup:admin"] },
 "grants": [
   { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },
-  { "src": ["tag:ci"], "dst": ["192.168.37.112"], "ip": ["tcp:22"] }
+  { "src": ["tag:ci-web"], "dst": ["192.168.37.112"], "ip": ["tcp:22"] }
 ],
 "tests": [
   {
-    "src": "tag:ci",
+    "src": "tag:ci-web",
     "accept": ["192.168.37.112:22"],
     "deny": ["192.168.37.112:2008", "192.168.37.1:80", "192.168.37.1:443"]
   }
@@ -47,7 +47,7 @@ GitHub Actions ─(Tailscale / OIDC)→ サブネットルーター ie-docker �
 | Issuer | GitHub（`https://token.actions.githubusercontent.com`） |
 | Subject | `repo:project-mikan/umi.mikan:environment:production` |
 | Scope | Auth Keys の書き込み（`auth_keys`） |
-| Tags | `tag:ci` |
+| Tags | `tag:ci-web` |
 
 表示された Client ID と Audience を 4 で使う。
 
