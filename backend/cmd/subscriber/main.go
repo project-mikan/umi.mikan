@@ -422,7 +422,7 @@ func generateMonthlySummary(ctx context.Context, db *sql.DB, redisClient rueidis
 
 	// 1. 分散ロックを取得
 	lockKey := fmt.Sprintf("summary_lock:monthly:%s:%d:%d", userID, year, month)
-	distributedLock := lockService.NewDistributedLock(lockKey, 5*time.Minute)
+	distributedLock := lockService.NewDistributedLock(lockKey, time.Duration(getTaskTimeout())*time.Second)
 
 	locked, err := distributedLock.TryLock(ctx)
 	if err != nil {
@@ -577,7 +577,7 @@ func generateLatestTrend(ctx context.Context, db *sql.DB, redisClient rueidis.Cl
 
 	// 1. 分散ロックを取得
 	lockKey := fmt.Sprintf("trend_lock:latest:%s", userID)
-	distributedLock := lockService.NewDistributedLock(lockKey, 5*time.Minute)
+	distributedLock := lockService.NewDistributedLock(lockKey, time.Duration(getTaskTimeout())*time.Second)
 
 	locked, err := distributedLock.TryLock(ctx)
 	if err != nil {
@@ -754,7 +754,7 @@ func generateDiaryHighlight(ctx context.Context, db *sql.DB, redisClient rueidis
 
 	// 1. 分散ロックを取得
 	lockKey := fmt.Sprintf("highlight_lock:%s:%s", userID, diaryID)
-	distributedLock := lockService.NewDistributedLock(lockKey, 5*time.Minute)
+	distributedLock := lockService.NewDistributedLock(lockKey, time.Duration(getTaskTimeout())*time.Second)
 
 	locked, err := distributedLock.TryLock(ctx)
 	if err != nil {
