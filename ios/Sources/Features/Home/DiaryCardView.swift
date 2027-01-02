@@ -70,6 +70,7 @@ struct DiaryCardView: View {
         VStack(alignment: .leading, spacing: 8) {
             TextEditor(text: $content)
                 .focused($focusedCard, equals: focusValue)
+                .keepsCaretVisible(isFocused: focusedCard == focusValue)
                 .frame(minHeight: 160)
                 .scrollContentBackground(.hidden)
                 .background(.clear)

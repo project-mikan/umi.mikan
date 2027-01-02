@@ -120,6 +120,7 @@ struct DiaryDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             TextEditor(text: $viewModel.content)
                 .focused($isEditorFocused)
+                .keepsCaretVisible(isFocused: isEditorFocused)
                 .frame(minHeight: 300)
                 .scrollContentBackground(.hidden)
                 .background(.clear)
